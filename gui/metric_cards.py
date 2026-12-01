@@ -4,14 +4,28 @@ Muestra indicadores visuales de legibilidad con comparativas antes/después
 """
 
 import tkinter as tk
-from .styles import SURFACE_CARD, SURFACE_INNER, SURFACE_BORDER, ACCENT_PRIMARY, ACCENT_SUCCESS, ACCENT_WARNING, TEXT_WHITE, TEXT_MUTED
+from .styles import (
+    SURFACE_CARD, SURFACE_INNER, SURFACE_BORDER,
+    ACCENT_PRIMARY, ACCENT_SUCCESS, ACCENT_WARNING,
+    TEXT_WHITE, TEXT_MUTED
+)
 
 
 class MetricCard(tk.Frame):
     """Tarjeta individual tipo KPI que muestra un valor con su delta porcentual."""
-    def __init__(self, parent, title: str, unit: str = "", **kwargs):
-        super().__init__(parent, bg=SURFACE_INNER, bd=1, relief="solid", highlightthickness=1, highlightbackground=SURFACE_BORDER, **kwargs)
+    def __init__(self, parent, title: str, unit: str = "", accent_color: str = ACCENT_PRIMARY, **kwargs):
+        super().__init__(
+            parent,
+            bg=SURFACE_INNER,
+            bd=0,
+            highlightthickness=1,
+            highlightbackground=SURFACE_BORDER,
+            **kwargs
+        )
         self.unit = unit
+
+        # Barra de acento superior delgada
+        tk.Frame(self, bg=accent_color, height=2).pack(side="top", fill="x")
 
         self.lbl_title = tk.Label(
             self,
@@ -21,15 +35,15 @@ class MetricCard(tk.Frame):
             bg=SURFACE_INNER,
             anchor="w"
         )
-        self.lbl_title.pack(fill="x", padx=10, pady=(6, 2))
+        self.lbl_title.pack(fill="x", padx=10, pady=(4, 1))
 
         self.frame_values = tk.Frame(self, bg=SURFACE_INNER)
-        self.frame_values.pack(fill="x", padx=10, pady=(0, 6))
+        self.frame_values.pack(fill="x", padx=10, pady=(0, 5))
 
         self.lbl_value = tk.Label(
             self.frame_values,
             text="--",
-            font=("Segoe UI", 14, "bold"),
+            font=("Segoe UI", 13, "bold"),
             fg=TEXT_WHITE,
             bg=SURFACE_INNER,
             anchor="w"
@@ -61,8 +75,7 @@ class MetricCard(tk.Frame):
             delta = ((current_val - original_val) / abs(original_val)) * 100.0
             sign = "+" if delta >= 0 else ""
             delta_text = f"{sign}{delta:.1f}%"
-            
-            # Color del delta según si es mejor
+
             if delta > 0.5:
                 color = ACCENT_SUCCESS if is_higher_better else ACCENT_WARNING
             elif delta < -0.5:
@@ -76,21 +89,21 @@ class MetricCard(tk.Frame):
 
 
 class MetricsSummaryBar(tk.Frame):
-    """Barra horizontal de tarjetas de métricas para la pantalla de evaluación."""
+    """Barra horizontal compacta de tarjetas KPI para la parte superior del área de trabajo."""
     def __init__(self, parent, **kwargs):
-        super().__init__(parent, bg=SURFACE_CARD, **kwargs)
+        super().__init__(parent, bg=SURFACE_CARD, bd=0, highlightthickness=1, highlightbackground=SURFACE_BORDER, **kwargs)
 
-        self.card_sharpness = MetricCard(self, "NITIDEZ (LAPLACIANO)")
-        self.card_sharpness.pack(side="left", fill="both", expand=True, padx=4, pady=4)
+        self.card_sharpness = MetricCard(self, "NITIDEZ (LAPLACIANO)", accent_color=ACCENT_PRIMARY)
+        self.card_sharpness.pack(side="left", fill="both", expand=True, padx=(4, 2), pady=4)
 
-        self.card_contrast = MetricCard(self, "CONTRASTE RMS")
-        self.card_contrast.pack(side="left", fill="both", expand=True, padx=4, pady=4)
+        self.card_contrast = MetricCard(self, "CONTRASTE RMS", accent_color="#818cf8")
+        self.card_contrast.pack(side="left", fill="both", expand=True, padx=2, pady=4)
 
-        self.card_snr = MetricCard(self, "RELACIÓN SEÑAL/RUIDO", unit="dB")
-        self.card_snr.pack(side="left", fill="both", expand=True, padx=4, pady=4)
+        self.card_snr = MetricCard(self, "SEÑAL / RUIDO (SNR)", unit="dB", accent_color=ACCENT_SUCCESS)
+        self.card_snr.pack(side="left", fill="both", expand=True, padx=2, pady=4)
 
-        self.card_ink = MetricCard(self, "COBERTURA DE TEXTO", unit="%")
-        self.card_ink.pack(side="left", fill="both", expand=True, padx=4, pady=4)
+        self.card_ink = MetricCard(self, "COBERTURA DE TINTA", unit="%", accent_color=ACCENT_WARNING)
+        self.card_ink.pack(side="left", fill="both", expand=True, padx=(2, 4), pady=4)
 
     def update_metrics(self, original_metrics: dict, processed_metrics: dict):
         if not processed_metrics:
@@ -111,4 +124,3 @@ class MetricsSummaryBar(tk.Frame):
         orig_ink = original_metrics.get("ink_ratio_pct", 0.0)
         proc_ink = processed_metrics.get("ink_ratio_pct", 0.0)
         self.card_ink.set_value(proc_ink, orig_ink, format_str="{:.1f}", is_higher_better=False)
-

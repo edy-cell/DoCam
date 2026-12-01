@@ -11,10 +11,10 @@ import os
 
 # Asegurar que el directorio del proyecto esté en el sys.path
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DOCAM_DIR = os.path.join(BASE_DIR, "DoCam")
+DOCUSCAN_DIR = os.path.join(BASE_DIR, "DocuScan")
 
-if os.path.isdir(DOCAM_DIR) and DOCAM_DIR not in sys.path:
-    sys.path.insert(0, DOCAM_DIR)
+if os.path.isdir(DOCUSCAN_DIR) and DOCUSCAN_DIR not in sys.path:
+    sys.path.insert(0, DOCUSCAN_DIR)
 if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
 
